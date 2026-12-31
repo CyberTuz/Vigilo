@@ -17,7 +17,7 @@ from i18n import tr
 
 
 APP_NAME = "Vigilo"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 FROZEN = getattr(sys, "frozen", False)
 # folder of Vigilo.exe, or of vigilo.py when running from source
 ROOT_DIR = (os.path.dirname(sys.executable) if FROZEN

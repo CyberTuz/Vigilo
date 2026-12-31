@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-31
 
 - *Settings → Cloud developer account*: the Jftech developer keys for the cloud connection can be
   entered in the program instead of editing `config.json`; no restart needed.
