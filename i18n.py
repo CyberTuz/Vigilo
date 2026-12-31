@@ -87,8 +87,10 @@ IT = {
     "Connection failed": "Collegamento non riuscito",
     "Cloud server full": "Server cloud pieno",
     "Too many open connections": "Troppi collegamenti aperti",
-    "This NetSdk.dll requires a developer account (see the README)":
-        "Questa NetSdk.dll richiede un account sviluppatore (vedi il README)",
+    "This NetSdk.dll requires a developer account (Settings > Cloud developer account)":
+        "Questa NetSdk.dll richiede un account sviluppatore (Impostazioni > Account sviluppatore cloud)",
+    "The cloud refused the developer account: check the keys in Settings":
+        "Il cloud ha rifiutato l'account sviluppatore: controlla le chiavi nelle Impostazioni",
     "Connection failed (code {code})": "Collegamento non riuscito (codice {code})",
     "Cloud connection closed": "Collegamento cloud chiuso",
     "Cloud connection interrupted": "Collegamento cloud interrotto",
@@ -228,6 +230,18 @@ IT = {
         "{n} telecamera/e occupano circa {size} al giorno in registrazione continua.",
     "Shorter files = smaller files, easier to copy.": "File più corti = file più piccoli e più facili da copiare.",
     "Check the numbers you entered.": "Controlla i numeri inseriti.",
+    "Cloud developer account": "Account sviluppatore cloud",
+    "Optional: only for \"ICSee · Cloud\" cameras, when NetSdk.dll asks for a developer account "
+    "(error -12003). Enter the data of your own application registered on developer.jftech.com. "
+    "It is saved in plain text in config.json, like the camera passwords.":
+        "Facoltativo: solo per le telecamere \"ICSee · Cloud\", quando NetSdk.dll chiede un account "
+        "sviluppatore (errore -12003). Inserisci i dati della tua applicazione registrata su "
+        "developer.jftech.com. Vengono salvati in chiaro in config.json, come le password delle telecamere.",
+    "Developer account: fill in all four fields, or leave them all empty.":
+        "Account sviluppatore: compila tutti e quattro i campi, oppure lasciali tutti vuoti.",
+    "Developer account: Moved Card must be a number.": "Account sviluppatore: Moved Card deve essere un numero.",
+    "Developer account: a value is too long (63 characters at most).":
+        "Account sviluppatore: un valore è troppo lungo (al massimo 63 caratteri).",
     "Restart the program now to change the language?": "Riavviare ora il programma per cambiare lingua?",
     # discovery
     "Find cameras": "Cerca telecamere",

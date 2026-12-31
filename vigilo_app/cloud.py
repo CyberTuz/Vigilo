@@ -27,6 +27,28 @@ PTZ_SDK = {"DirectionUp": 0, "DirectionDown": 1, "DirectionLeft": 2, "DirectionR
 PTZ_SDK_EX = {"SetPreset": 17, "ClearPreset": 18, "GotoPreset": 19}
 _SDK_CACHE = [None, 0.0]
 CLOUD_APP = {}      # optional Jftech developer account from settings["cloud_app"]: uuid, key, secret, moved
+NEED_ACCOUNT = -12003
+
+
+def set_cloud_app(app):
+    """Use this developer account from the next cloud connection on."""
+    CLOUD_APP.clear()
+    CLOUD_APP.update(app if isinstance(app, dict) else {})
+
+
+def make_cloud_app(uuid, key, secret, moved):
+    """Check the developer account typed by the user. All fields empty = no account ({}).
+    Raises ValueError with a translated message."""
+    uuid, key, secret, moved = ("".join(v.split()) for v in (uuid, key, secret, moved))
+    if not (uuid or key or secret or moved):
+        return {}
+    if not (uuid and key and secret and moved):
+        raise ValueError(tr("Developer account: fill in all four fields, or leave them all empty."))
+    if not (moved.isascii() and moved.isdigit() and len(moved) <= 9):
+        raise ValueError(tr("Developer account: Moved Card must be a number."))
+    if any(len(v.encode("utf-8")) > 63 for v in (uuid, key, secret)):    # char[64] in the SDK
+        raise ValueError(tr("Developer account: a value is too long (63 characters at most)."))
+    return {"uuid": uuid, "key": key, "secret": secret, "moved": int(moved)}
 
 
 def _dll_is_x64(path):
@@ -168,8 +190,9 @@ class CloudClient:
                "port": int(self.cam.get("dvrip_port", 34567) or 34567),
                "user": self.cam.get("user", "admin"), "password": self.cam.get("password", ""),
                "want_ptz": self.want_ptz}
-        if CLOUD_APP.get("key"):
-            cfg["app"] = CLOUD_APP
+        app = dict(CLOUD_APP)
+        if app.get("key"):
+            cfg["app"] = app
         self._send(cfg)
         try:
             self.info = self._wait({"login"})
@@ -256,14 +279,16 @@ CLOUD_ERRORS = {   # NetSdk error codes -> English text (translated with tr() wh
     -11615: "Too many open connections",
     -11619: "User does not exist",
     -11620: "Wrong user name or password",
-    -12003: "This NetSdk.dll requires a developer account (see the README)",
+    NEED_ACCOUNT: "This NetSdk.dll requires a developer account (Settings > Cloud developer account)",
 }
 
 
 def cloud_error_text(ev, default=None):
     """Readable, translated text for an error event coming from the cloud bridge."""
     code = ev.get("code") or 0
-    if code in CLOUD_ERRORS:
+    if code == NEED_ACCOUNT and CLOUD_APP.get("key"):
+        txt = tr("The cloud refused the developer account: check the keys in Settings")
+    elif code in CLOUD_ERRORS:
         txt = tr(CLOUD_ERRORS[code])
     elif ev.get("key") == "Connection failed" and code:
         txt = tr("Connection failed (code {code})").format(code=code)

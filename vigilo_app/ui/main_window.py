@@ -33,7 +33,7 @@ from .theme import (
     ACCENT, ACCENT_H, BG, BORDER, CARD, CARD_HOVER, CARD_SEL, draw_app_icon, ensure_app_icon, fit_image,
     GREEN, hex2rgb, icon, icon_pil, INPUT, MUTED, ORANGE, PANEL, pil_font, RED, RED_D, TILE_BG, TXT,
 )
-from ..cloud import CLOUD_APP
+from ..cloud import set_cloud_app
 from ..devices import PtzController
 from ..audio import AudioOut, RtspAudioTap
 from ..viewers import make_viewer
@@ -160,8 +160,7 @@ class App:
 
     def _init_ui(self):
         root = self.root
-        CLOUD_APP.clear()
-        CLOUD_APP.update(self.settings.get("cloud_app") or {})
+        set_cloud_app(self.settings.get("cloud_app"))
         self.audio = AudioOut()
         applog(f"start {APP_NAME} {APP_VERSION} lang={self.settings.get('lang')} cameras={len(self.cameras)} "
                f"audio={'yes' if self.audio.available else 'no'} frozen={getattr(sys, 'frozen', False)}"
@@ -725,6 +724,7 @@ class App:
         old = dict(self.settings)
         self.settings.update(new)
         save_config(self.cfg)
+        set_cloud_app(self.settings.get("cloud_app"))    # used from the next cloud connection on
         if new.get("lang") and new["lang"] != old.get("lang"):
             if messagebox.askyesno(APP_NAME, tr("Restart the program now to change the language?")):
                 self.restart = True

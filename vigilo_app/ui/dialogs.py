@@ -21,7 +21,7 @@ from ..common import (
     KIND_NATIVE, KIND_RTSP, local_ip, port_open, STARTUP_BAT,
 )
 from .theme import ACCENT, CARD, CARD_HOVER, draw_app_icon, GREEN, icon, INPUT, MUTED, ORANGE, RED, TXT
-from ..cloud import find_cloud_sdk, SDK_HELP
+from ..cloud import find_cloud_sdk, make_cloud_app, SDK_HELP
 from ..devices import test_camera
 from ..archive import estimate_rate
 from ..system import set_startup
@@ -304,6 +304,7 @@ class SettingsDialog(Dialog):
     SENS_LABEL = {"low": "Low", "medium": "Medium", "high": "High"}
     MODES = ("continuous", "motion")
     MODE_LABEL = {"continuous": "Continuous", "motion": "Only on motion"}
+    CLOUD_FIELDS = (("uuid", "UUID"), ("key", "App Key"), ("secret", "App Secret"), ("moved", "Moved Card"))
 
     def __init__(self, app):
         super().__init__(app.root, tr("Settings"))
@@ -325,6 +326,11 @@ class SettingsDialog(Dialog):
         self.sens = tk.StringVar(value=tr(self.SENS_LABEL.get(s.get("motion_sens", "medium"), "Medium")))
         self.mode = tk.StringVar(value=tr(self.MODE_LABEL.get(s.get("rec_mode", "continuous"), "Continuous")))
         self.lang = tk.StringVar(value=LANGUAGES.get(s.get("lang", "en"), "English"))
+        saved = s.get("cloud_app")
+        self.cloud_saved = saved if isinstance(saved, dict) else {}
+        self.cloud = {k: tk.StringVar(value=str(self.cloud_saved.get(k, ""))) for k, _ in self.CLOUD_FIELDS}
+        self.cloud_start = self._cloud_values()
+        self.show_secret = False
         self.rate = None
 
         body = ctk.CTkScrollableFrame(self, fg_color="transparent", width=560, height=640)
@@ -413,6 +419,24 @@ class SettingsDialog(Dialog):
         switch(st, tr("Keep the PC awake while recording (the screen can still turn off)"),
                self.keep_awake).pack(anchor="w", pady=4)
 
+        dv = section(tr("Cloud developer account"), "network")
+        hint = label(dv, tr("Optional: only for \"ICSee · Cloud\" cameras, when NetSdk.dll asks for a developer "
+                            "account (error -12003). Enter the data of your own application registered on "
+                            "developer.jftech.com. It is saved in plain text in config.json, like the camera "
+                            "passwords."), size=11)
+        hint.configure(wraplength=500)
+        hint.pack(anchor="w", pady=(0, 6))
+        for key, text in self.CLOUD_FIELDS:
+            r = ctk.CTkFrame(dv, fg_color="transparent")
+            r.pack(fill="x", pady=3)
+            label(r, text, muted=False, size=13).pack(side="left")
+            if key == "secret":
+                button(r, "", "eye", "secondary", self._toggle_secret, width=36).pack(side="right", padx=(8, 0))
+                self.secret_entry = entry(r, self.cloud[key], width=336, show="•")
+                self.secret_entry.pack(side="right")
+            else:
+                entry(r, self.cloud[key], width=380).pack(side="right")
+
         b = ctk.CTkFrame(self, fg_color="transparent")
         b.pack(fill="x", padx=24, pady=(0, 16))
         label(b, f"{APP_NAME} {APP_VERSION}", size=11).pack(side="left")
@@ -423,6 +447,13 @@ class SettingsDialog(Dialog):
             var.trace_add("write", lambda *a: self._update_estimate())
         threading.Thread(target=self._calc_rate, daemon=True).start()
         self._mode_changed()
+
+    def _cloud_values(self):
+        return [self.cloud[k].get() for k, _ in self.CLOUD_FIELDS]
+
+    def _toggle_secret(self):
+        self.show_secret = not self.show_secret
+        self.secret_entry.configure(show="" if self.show_secret else "•")
 
     def _mode_key(self):
         return next((m for m in self.MODES if tr(self.MODE_LABEL[m]) == self.mode.get()), "continuous")
@@ -516,6 +547,13 @@ class SettingsDialog(Dialog):
         except ValueError:
             messagebox.showerror(APP_NAME, tr("Check the numbers you entered."), parent=self)
             return
+        cloud_app = self.cloud_saved       # not touched: keep what is in the configuration
+        if self._cloud_values() != self.cloud_start:
+            try:
+                cloud_app = make_cloud_app(*self._cloud_values())
+            except ValueError as e:
+                messagebox.showerror(APP_NAME, str(e), parent=self)
+                return
         sens = next((k for k in self.SENS if tr(self.SENS_LABEL[k]) == self.sens.get()), "medium")
         lang = next((k for k, v in LANGUAGES.items() if v == self.lang.get()), "en")
         mode = self._mode_key()
@@ -523,7 +561,7 @@ class SettingsDialog(Dialog):
                "keep_days": keep, "min_free_gb": free, "max_rec_gb": maxrec, "autorec": self.autorec.get(),
                "audio": self.audio.get(), "motion_sens": sens, "rec_mode": mode, "motion_post_min": post,
                "lang": lang, "tray_on_close": self.tray_close.get(), "keep_awake": self.keep_awake.get(),
-               "hw_decode": "off" if self.hw.get() == tr("Off") else "auto"}
+               "hw_decode": "off" if self.hw.get() == tr("Off") else "auto", "cloud_app": cloud_app}
         if mode == "motion" and self.app.settings.get("rec_mode") != "motion":
             new["motion_mode_since"] = time.time()
         set_startup(self.startup.get())

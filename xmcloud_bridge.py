@@ -81,6 +81,7 @@ DISCONNECT_CB = WINFUNCTYPE(None, c_long, c_char_p, c_long, c_ulong)
 
 VIDEO_TYPES = {1, 2, 3, 4, 5}   # I, B, P, BP, BBP
 AUTH_ERRORS = {-11300, -11301, -11302, -11303, -11304, -11314, -11318, -11619, -11620}
+NEED_ACCOUNT = -12003   # developer account missing or refused
 # PTZ commands of the DLL (enum PTZ_ControlType)
 PTZ_SET, PTZ_DEL, PTZ_GOTO = 17, 18, 19
 
@@ -297,13 +298,14 @@ class Bridge:
         # relay only after several rounds (VMS and xmeye_cloud_to_rtsp do the same)
         tries = int(cfg.get("tries") or (20 if mode == "cloud" else 1))
         app = cfg.get("app") or {}
+        app_result = None
         if mode == "cloud" and (app or cfg.get("init_app")) and hasattr(d, "H264_DVR_InitAppInfo"):
             ai = SDK_AccountInfo(szUuid=str(app.get("uuid", "")).encode(),
                                  szAppKey=str(app.get("key", "")).encode(),
                                  szAppSecret=str(app.get("secret", "")).encode(),
                                  nMovedCard=int(app.get("moved", 0)))
-            r = d.H264_DVR_InitAppInfo(byref(ai))
-            self.status(event="progress", msg=f"InitAppInfo={r}")
+            app_result = d.H264_DVR_InitAppInfo(byref(ai))
+            self.status(event="progress", msg=f"InitAppInfo={app_result}")
         if mode == "cloud":
             time.sleep(3)   # the P2P part of the DLL needs a few seconds after Init
         code, cloud_err = 0, ""
@@ -322,11 +324,13 @@ class Bridge:
                 return info
             code = err.value or d.H264_DVR_GetLastError()
             cloud_err = info.sCloudErrCode.decode("utf-8", "ignore").strip("\x00 ")
-            if code in AUTH_ERRORS:
-                break
+            if code in AUTH_ERRORS or (code == NEED_ACCOUNT and attempt >= 3):
+                break      # more attempts would not change the answer
             if attempt < tries:
                 self.status(event="progress", msg=f"Attempt {attempt + 1}/{tries}...")
                 time.sleep(3 if mode == "cloud" else 5)
+        if code == NEED_ACCOUNT and app_result is not None:
+            cloud_err = f"{cloud_err} InitAppInfo={app_result}".strip()
         self.fail("Connection failed", code, code in AUTH_ERRORS, detail=cloud_err)
 
     def ptz_support(self):

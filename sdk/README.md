@@ -20,8 +20,9 @@ Only use SDK files you are entitled to use. Third-party copies are not signed an
 
 ## Developer account (for the newer DLL)
 
-If you have your own Jftech open-platform application (developer.jftech.com), add its credentials to
-the `settings` section of `%APPDATA%\Vigilo\config.json` while Vigilo is closed:
+If you have your own Jftech open-platform application (developer.jftech.com), enter its credentials in
+*Settings → Cloud developer account*. They are used from the next cloud connection on and saved, in plain
+text, in the `settings` section of `%APPDATA%\Vigilo\config.json`:
 
 ```json
 "cloud_app": {"uuid": "...", "key": "...", "secret": "...", "moved": 2}

@@ -119,7 +119,7 @@ Recommended setup:
 - Give every camera its own password.
 
 Vigilo itself makes no internet connection (except the optional cloud mode). Note that it stores the
-camera passwords **in plain text** in `%APPDATA%\Vigilo\config.json`, readable by your Windows user;
+camera passwords and the optional cloud developer keys **in plain text** in `%APPDATA%\Vigilo\config.json`, readable by your Windows user;
 encrypting them with Windows DPAPI is on the [roadmap](ROADMAP.md).
 
 ## Cloud connection (experimental)
@@ -131,7 +131,7 @@ limits:
 - The SDK DLL is **not included** (it is proprietary): put `NetSdk.dll` and `StreamReader.dll` in the
   `sdk` folder next to `Vigilo.exe` (see [sdk/README.md](sdk/README.md)).
 - The 2024 DLL shipped with VMS refuses third-party logins (error -12003) unless the application
-  identifies itself with its own Jftech developer account.
+  identifies itself with its own Jftech developer account (*Settings → Cloud developer account*).
 - The older 2019 DLL works without one and reaches cameras through the cloud relay even behind a
   symmetric NAT — but only for cameras on the "old" cloud with a classic `admin` + password login.
 - Many recent cameras use a random user name or a login token kept in the owner's cloud account;

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- *Settings → Cloud developer account*: the Jftech developer keys for the cloud connection can be
+  entered in the program instead of editing `config.json`; no restart needed.
+- Clear message when the cloud refuses the developer keys (-12003), after 3 attempts instead of 20.
+
 ## 1.1.0 — 2026-11-25
 
 - Closing the window keeps Vigilo running in the notification area (tray icon with *Show* / *Quit*);
